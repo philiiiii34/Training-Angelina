@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mein Training">
+<meta name="theme-color" content="#1a1209">
+<title>Mein Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sand:      #f5ede0;
+  --sand-lt:   #fdf8f2;
+  --sand-dk:   #e8d9c4;
+  --clay:      #c4845a;
+  --clay-dk:   #9e5f3a;
+  --forest:    #3d5a47;
+  --forest-dk: #2a3f33;
+  --blue:      #4a5b8e;
+  --blue-dk:   #333f6e;
+  --ink:       #1a1209;
+  --ink-s:     #3d2f1f;
+  --muted:     #8a7060;
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+- { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+height: 100%; width: 100%;
+background: var(–sand-lt);
+font-family: ‘DM Sans’, sans-serif;
+color: var(–ink);
+overflow: hidden;
+-webkit-font-smoothing: antialiased;
+}
+
+.app {
+display: flex; flex-direction: column; height: 100%;
+padding-top: var(–safe-top);
+padding-bottom: calc(var(–safe-bottom) + 58px);
+}
+
+/* ── TOPBAR ── */
+.topbar {
+padding: 12px 20px 10px;
+background: var(–ink);
+display: flex; align-items: center; justify-content: space-between;
+flex-shrink: 0;
+}
+.tbar-title { font-family: ‘Fraunces’, serif; font-size: 20px; font-weight: 300; color: var(–sand); }
+.tbar-title em { color: var(–clay); font-style: italic; }
+.tbar-sub { font-size: 11px; color: rgba(245,237,224,0.38); }
+
+/* ── SCROLL ── */
+.scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tab { display: none; padding-bottom: 28px; }
+.tab.active { display: block; }
+
+/* ── BOTTOM NAV ── */
+.bnav {
+position: fixed; bottom: 0; left: 0; right: 0;
+height: calc(58px + var(–safe-bottom));
+background: var(–ink);
+display: flex; align-items: flex-start; padding-top: 6px;
+border-top: 1px solid rgba(255,255,255,0.07);
+z-index: 100;
+}
+.ni {
+flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+cursor: pointer; padding: 5px 0;
+opacity: 0.35; transition: opacity 0.18s;
+border: none; background: none; color: var(–sand);
+font-family: ‘DM Sans’, sans-serif;
+}
+.ni.on { opacity: 1; }
+.ni-icon { font-size: 18px; line-height: 1; }
+.ni-lbl { font-size: 10px; font-weight: 500; }
+
+/* ── PHASE HERO ── */
+.ph-hero {
+margin: 14px 16px 10px;
+padding: 18px 20px;
+border-radius: 18px;
+color: white;
+position: relative; overflow: hidden;
+cursor: pointer;
+}
+.ph-hero::after {
+content: attr(data-icon);
+position: absolute; right: 18px; top: 50%;
+transform: translateY(-50%);
+font-size: 40px; opacity: 0.18;
+pointer-events: none;
+}
+.ph-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.6; margin-bottom: 4px; }
+.ph-title { font-family: ‘Fraunces’, serif; font-size: 22px; font-weight: 300; }
+.ph-sub   { font-size: 12px; opacity: 0.6; margin-top: 3px; }
+
+/* phase detail card */
+.ph-info {
+margin: 0 16px 12px;
+background: white; border-radius: 14px; overflow: hidden;
+box-shadow: 0 1px 4px rgba(26,18,9,0.06);
+display: none;
+}
+.ph-info.open { display: block; }
+.ph-info-inner { padding: 14px 16px; }
+.ph-desc { font-size: 13px; color: var(–ink-s); line-height: 1.65; margin-bottom: 12px; }
+.ph-bullet { display: flex; gap: 8px; font-size: 13px; color: var(–ink-s); line-height: 1.5; margin-bottom: 6px; }
+.ph-bullet-dot { color: var(–clay); flex-shrink: 0; font-weight: 700; }
+
+/* ── WEEK CARD ── */
+.wcard {
+margin: 0 16px 8px;
+background: white; border-radius: 16px; overflow: hidden;
+box-shadow: 0 1px 4px rgba(26,18,9,0.06);
+}
+.wtop {
+display: flex; align-items: center; gap: 12px;
+padding: 12px 14px; cursor: pointer;
+}
+.wnum {
+width: 32px; height: 32px; border-radius: 10px;
+display: flex; align-items: center; justify-content: center;
+font-size: 13px; font-weight: 700;
+background: var(–sand-dk); color: var(–muted);
+flex-shrink: 0; transition: background 0.2s;
+}
+.wnum.done { background: var(–forest); color: white; }
+.winfo { flex: 1; min-width: 0; }
+.wtitle { font-size: 14px; font-weight: 600; }
+.wsub   { font-size: 11px; color: var(–muted); margin-top: 2px; }
+.wchev  { font-size: 11px; color: var(–sand-dk); transition: transform 0.2s; flex-shrink: 0; }
+.wchev.open { transform: rotate(180deg); }
+
+/* ── WEEK DETAIL ── */
+.wdetail { display: none; }
+.wdetail.open { display: block; }
+
+.wprog {
+margin: 0 14px 10px;
+padding: 10px 12px;
+background: var(–sand-lt); border-radius: 10px;
+font-size: 12px; color: var(–ink-s); line-height: 1.6;
+border-left: 3px solid var(–sand-dk);
+}
+.wprog strong { color: var(–ink); }
+
+/* ── SESSIONS ── */
+.wsessions { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+.sblock { border-radius: 12px; overflow: hidden; border: 1.5px solid var(–sand-dk); }
+
+/* Einheit A colors */
+.sblock.sa              { border-color: #f0cdb8; }
+.sblock.sa .shdr        { background: #fef6f1; }
+.sblock.sa .sstick      { background: var(–clay); }
+.sblock.sa .sname       { color: var(–clay-dk); }
+.sblock.sa .schkbtn     { background: rgba(196,132,90,0.12); color: var(–clay); }
+
+/* Einheit A DONE */
+.sblock.done-a              { border-color: var(–clay); }
+.sblock.done-a .shdr        { background: var(–clay); }
+.sblock.done-a .sstick      { background: rgba(255,255,255,0.45); }
+.sblock.done-a .sname       { color: white; }
+.sblock.done-a .sdesc       { color: rgba(255,255,255,0.62); }
+.sblock.done-a .schev       { color: rgba(255,255,255,0.45); }
+.sblock.done-a .schkbtn     { background: rgba(255,255,255,0.18); color: white; }
+
+/* Einheit B colors */
+.sblock.sb              { border-color: #b8d4c2; }
+.sblock.sb .shdr        { background: #f0f6f2; }
+.sblock.sb .sstick      { background: var(–forest); }
+.sblock.sb .sname       { color: var(–forest-dk); }
+.sblock.sb .schkbtn     { background: rgba(61,90,71,0.12); color: var(–forest); }
+
+/* Einheit B DONE */
+.sblock.done-b              { border-color: var(–forest); }
+.sblock.done-b .shdr        { background: var(–forest); }
+.sblock.done-b .sstick      { background: rgba(255,255,255,0.45); }
+.sblock.done-b .sname       { color: white; }
+.sblock.done-b .sdesc       { color: rgba(255,255,255,0.62); }
+.sblock.done-b .schev       { color: rgba(255,255,255,0.45); }
+.sblock.done-b .schkbtn     { background: rgba(255,255,255,0.18); color: white; }
+
+.shdr {
+display: flex; align-items: center; gap: 10px;
+padding: 11px 12px; cursor: pointer;
+}
+.sstick { width: 4px; height: 28px; border-radius: 2px; flex-shrink: 0; }
+.sinfo  { flex: 1; }
+.sname  { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+.sdesc  { font-size: 11px; color: var(–muted); margin-top: 2px; }
+.schkbtn {
+font-size: 11px; font-weight: 700;
+padding: 5px 11px; border-radius: 20px; border: none;
+cursor: pointer; font-family: ‘DM Sans’, sans-serif;
+flex-shrink: 0; white-space: nowrap;
+}
+.schev { font-size: 10px; color: var(–sand-dk); transition: transform 0.2s; flex-shrink: 0; margin-left: 2px; }
+.schev.open { transform: rotate(180deg); }
+
+/* ── EXERCISE LIST ── */
+.exlist { display: none; border-top: 1px solid var(–sand); }
+.exlist.open { display: block; }
+
+.exrow {
+display: flex; align-items: flex-start; gap: 10px;
+padding: 10px 12px; cursor: pointer;
+border-bottom: 1px solid var(–sand);
+transition: background 0.12s;
+}
+.exrow:last-child { border-bottom: none; }
+.exrow:active { background: var(–sand-lt); }
+
+.exicon {
+width: 30px; height: 30px; border-radius: 8px;
+display: flex; align-items: center; justify-content: center;
+font-size: 14px; flex-shrink: 0; background: var(–sand);
+}
+.exmain  { flex: 1; }
+.exname  { font-size: 13px; font-weight: 600; color: var(–ink); }
+.exsets  { font-size: 11px; color: var(–muted); margin-top: 2px; }
+.extip {
+display: none; margin-top: 8px;
+font-size: 12px; color: var(–ink-s); line-height: 1.6;
+background: var(–sand-lt); border-radius: 9px;
+padding: 9px 11px;
+}
+.exrow.xopen .extip { display: block; }
+.exwarn {
+display: flex; gap: 6px;
+background: #fff4ec; border-radius: 7px;
+padding: 7px 9px; margin-top: 7px;
+font-size: 11px; color: var(–clay-dk); line-height: 1.45;
+}
+.etag {
+font-size: 9px; font-weight: 700; padding: 2px 7px;
+border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+align-self: flex-start; margin-top: 2px;
+}
+.tmob   { background: #eef2ff; color: #4a5b9e; }
+.tkraft { background: #fef3ea; color: var(–clay); }
+.tknee  { background: #f0fdf4; color: var(–forest); }
+.exchev { font-size: 9px; color: var(–sand-dk); flex-shrink: 0; margin-top: 4px; transition: transform 0.15s; }
+.exrow.xopen .exchev { transform: rotate(180deg); }
+
+/* ── PROGRESSION TAB ── */
+.prog-hero {
+margin: 14px 16px 10px;
+background: var(–ink); border-radius: 18px;
+padding: 20px 22px; position: relative; overflow: hidden;
+}
+.prog-hero::before {
+content: ‘’; position: absolute; top: -20px; right: -20px;
+width: 90px; height: 90px;
+background: radial-gradient(circle, rgba(196,132,90,0.35) 0%, transparent 70%);
+border-radius: 50%;
+}
+.prog-tag   { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(–clay); margin-bottom: 6px; }
+.prog-title { font-family: ‘Fraunces’, serif; font-size: 22px; font-weight: 300; color: var(–sand); position: relative; z-index: 1; }
+.prog-title em { color: #f0b090; font-style: italic; }
+.prog-sub   { font-size: 12px; color: rgba(245,237,224,0.48); margin-top: 7px; line-height: 1.55; }
+
+.pcard {
+margin: 0 16px 10px; background: white;
+border-radius: 16px; overflow: hidden;
+box-shadow: 0 1px 4px rgba(26,18,9,0.06);
+}
+.pcard-hdr {
+padding: 14px 16px 10px;
+display: flex; align-items: center; gap: 10px;
+}
+.pcard-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.pcard-title { font-family: ‘Fraunces’, serif; font-size: 16px; font-weight: 400; }
+.pcard-weeks { font-size: 11px; color: var(–muted); margin-left: auto; }
+
+.ptable { width: 100%; border-collapse: collapse; }
+.ptable td {
+padding: 9px 16px; font-size: 13px;
+border-top: 1px solid var(–sand);
+vertical-align: top;
+}
+.ptable td:first-child { color: var(–muted); width: 46%; }
+.ptable td:last-child  { font-weight: 500; }
+.ptable tr:first-child td { border-top: none; }
+
+.prin-card {
+margin: 0 16px 10px; background: white;
+border-radius: 16px; padding: 14px 16px;
+box-shadow: 0 1px 4px rgba(26,18,9,0.06);
+}
+.prin-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(–ink); }
+.prin-item  { display: flex; gap: 10px; font-size: 13px; color: var(–ink-s); line-height: 1.55; margin-bottom: 8px; }
+.prin-num   {
+width: 20px; height: 20px; border-radius: 50%;
+background: var(–clay); color: white;
+font-size: 10px; font-weight: 700;
+display: flex; align-items: center; justify-content: center;
+flex-shrink: 0; margin-top: 1px;
+}
+
+/* ── MINIMAL (inside Progression tab) ── */
+.min-section { margin: 0 16px 10px; }
+.min-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(–muted); margin-bottom: 8px; padding-left: 2px; }
+.mcard {
+background: white; border-radius: 14px; overflow: hidden;
+margin-bottom: 8px; box-shadow: 0 1px 3px rgba(26,18,9,0.05);
+}
+.mcard-hdr { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+.mcard-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.mcard-body { display: none; padding: 0 14px 13px; border-top: 1px solid var(–sand); }
+.mcard-body.open { display: block; }
+.mcard-tip { font-size: 13px; color: var(–ink-s); line-height: 1.6; padding-top: 11px; }
+.mchev { font-size: 11px; color: var(–sand-dk); transition: transform 0.2s; }
+.mchev.open { transform: rotate(180deg); }
+
+.when-card {
+margin: 0 16px 10px; background: white;
+border-radius: 14px; padding: 14px 16px;
+box-shadow: 0 1px 3px rgba(26,18,9,0.05);
+}
+.when-title { font-size: 13px; font-weight: 700; margin-bottom: 9px; }
+.when-item { display: flex; gap: 8px; font-size: 13px; color: var(–ink-s); line-height: 1.5; margin-bottom: 6px; }
+.when-dot  { color: var(–forest); flex-shrink: 0; }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="tbar-title">mein <em>training</em></div>
+    <div class="tbar-sub">12 Wochen</div>
+  </div>
+
+  <div class="scroll-area">
+    <div class="tab active" id="tab-p1"></div>
+    <div class="tab"        id="tab-p2"></div>
+    <div class="tab"        id="tab-p3"></div>
+    <div class="tab"        id="tab-prog"></div>
+  </div>
+</div>
+
+<nav class="bnav">
+  <button class="ni on" onclick="switchTab('p1',this)" id="nav-p1">
+    <span class="ni-icon">🌱</span>
+    <span class="ni-lbl">Phase 1</span>
+  </button>
+  <button class="ni" onclick="switchTab('p2',this)" id="nav-p2">
+    <span class="ni-icon">💪</span>
+    <span class="ni-lbl">Phase 2</span>
+  </button>
+  <button class="ni" onclick="switchTab('p3',this)" id="nav-p3">
+    <span class="ni-icon">🏆</span>
+    <span class="ni-lbl">Phase 3</span>
+  </button>
+  <button class="ni" onclick="switchTab('prog',this)" id="nav-prog">
+    <span class="ni-icon">📈</span>
+    <span class="ni-lbl">Progression</span>
+  </button>
+</nav>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+
+const EA = [
+  { id:'a1', icon:'🐱', name:'Cat-Cow', sets:'1 × 10 Wdh.', tag:'mob',
+    tip:'Auf allen Vieren. Einatmen → Rücken senken, Brust heben (Kuh). Ausatmen → Rücken runden, Kinn zur Brust (Katze). Eine Bewegung pro Atemzug, sehr langsam. Kein Schwung.', warn:null },
+  { id:'a2', icon:'🧘', name:"Child's Pose + Seitenstretch", sets:'1 × 30 Sek/Seite', tag:'mob',
+    tip:'Kniend, Po zu den Fersen, Arme nach vorne strecken. Einen Arm seitlich wandern lassen – tiefe Dehnung im Lat und Hüftbeuger spüren. Beidseitig ausführen.', warn:null },
+  { id:'a3', icon:'💪', name:'Band Pull-Apart / Band-Row', sets:'3 × 12 Wdh.', tag:'kraft',
+    tip:'Pull-Apart: Band auf Schulterhöhe mit gestreckten Armen. Auseinanderziehen bis Schulterblätter sich berühren, 1 Sek halten, kontrolliert zurück.\nRow: Band um festen Punkt, rudern – Ellbogen nah am Körper, Schulterblätter zusammenziehen.', warn:null },
+  { id:'a4', icon:'🏋️', name:'Dumbbell Romanian Deadlift', sets:'3 × 10 Wdh.', tag:'kraft',
+    tip:'Hanteln vor dem Körper. Hüfte nach hinten schieben, Oberkörper vorneigen, Rücken gerade. Knie leicht gebeugt. Langsam und kontrolliert zurück.',
+    warn:'Knie nicht vollständig durchstrecken. Bei Ziehen im Knie sofort stoppen.' },
+  { id:'a5', icon:'🍑', name:'Glute Bridge + Band', sets:'3 × 12 Wdh.', tag:'kraft',
+    tip:'Rückenlage, Füße hüftbreit, Band über Knie. Gesäß hochheben, 2 Sek halten. Knie aktiv nach außen gegen das Band drücken. Beckenboden beim Hochheben mitanspannen.', warn:null },
+  { id:'a6', icon:'🪲', name:'Dead Bug', sets:'2 × 6 Wdh/Seite', tag:'kraft',
+    tip:'Rückenlage, Arme senkrecht, Beine 90° angewinkelt. Gleichzeitig rechten Arm und linkes Bein Richtung Boden absenken – Lendenwirbel behält immer Bodenkontakt. Wechseln.',
+    warn:'Lendenwirbel immer am Boden. Kein Hohlkreuz. Kein Bauchpressing – tief atmen.' },
+];
+
+const EB = [
+  { id:'b1', icon:'🧘', name:'Hip 90/90 Stretch', sets:'1 × 45 Sek/Seite', tag:'mob',
+    tip:'Sitzend, beide Beine in 90°-Winkel seitlich abgelegt. Oberkörper aufrecht über das vordere Bein. Tiefe Hüftöffnung – Atmung nutzen. Beidseitig.', warn:null },
+  { id:'b2', icon:'🏋️', name:'Goblet Squat', sets:'3 × 10 Wdh.', tag:'kraft',
+    tip:'Kurzhantel vor der Brust. Füße schulterbreit, Zehen leicht nach außen. Langsam absenken – nur bis zur schmerzfreien Tiefe. Knie über Zehen, nicht nach innen kippen.',
+    warn:'Nur bis zur schmerzfreien Tiefe (max. 90°). Sehr langsam. Bei Ziehen Tiefe reduzieren.' },
+  { id:'b3', icon:'🦵', name:'Terminal Knee Extension', sets:'3 × 15 Wdh/Seite', tag:'knee',
+    tip:'Band von hinten auf Knöchelhöhe, um das Knie gelegt. Knie leicht gebeugt. Den letzten Streckgrad aktiv drücken – 2 Sek halten, langsam zurück. Zielt auf Quadrizeps hinter der Kniescheibe.',
+    warn:'Wichtigste Reha-Übung nach Meniskus-OP. Täglich möglich – auch an trainingsfreien Tagen.' },
+  { id:'b4', icon:'📦', name:'Step-up (niedrige Stufe)', sets:'3 × 8 Wdh/Seite', tag:'kraft',
+    tip:'Stufe ~15 cm. Fuß vollständig aufstellen. Kontrolliert hochsteigen – Körpergewicht über den vorderen Fuß. Schwächere Seite zuerst. Kein Schwung.',
+    warn:'Rechtes (schwächeres) Knie: zuerst belasten. Gleiche Wdh. beidseits. Bei Schmerz stoppen.' },
+  { id:'b5', icon:'💪', name:'Dumbbell Overhead Press', sets:'3 × 10 Wdh.', tag:'kraft',
+    tip:'Sitzend oder stehend. Hanteln auf Schulterhöhe, Ellbogen leicht nach vorne. Senkrecht nach oben drücken, kontrolliert zurück. Bauch leicht angespannt – kein Hohlkreuz.', warn:null },
+];
+
+const EM = [
+  { id:'m1', icon:'🐱', name:'Cat-Cow', sets:'1 × 10 langsam', tag:'mob', tip:'Langsam und bewusst. Eine Bewegung pro Atemzug.' },
+  { id:'m2', icon:'🍑', name:'Glute Bridge', sets:'2 × 12 Wdh.', tag:'kraft', tip:'Ohne Band ok. Beckenboden aktivieren, 2 Sek oben halten.' },
+  { id:'m3', icon:'🦵', name:'Terminal Knee Extension', sets:'2 × 12/Seite', tag:'knee', tip:'Band am Knie, letzter Streckgrad drücken, 2 Sek halten.' },
+  { id:'m4', icon:'💪', name:'Band Pull-Apart', sets:'2 × 10', tag:'kraft', tip:'Schulterblätter zusammenziehen. Nacken entspannt.' },
+  { id:'m5', icon:'🧘', name:'Hip 90/90 Stretch', sets:'1 × 45 Sek/Seite', tag:'mob', tip:'Hüfte öffnen. Beidseitig ausführen.' },
+  { id:'m6', icon:'🪲', name:'Dead Bug', sets:'2 × 5/Seite', tag:'kraft', tip:'Lendenwirbel Bodenkontakt. Langsam und kontrolliert.' },
+];
+
+const PHASES = [
+  {
+    id: 'p1', icon:'🌱', label:'Phase 1', title:'Ankommen', sub:'Woche 1–4 · Technik & Gewöhnung',
+    bg:'linear-gradient(135deg,#c4845a,#9e5f3a)',
+    desc:'Der Körper wird behutsam wieder ans Trainieren gewöhnt. Kein Druck, keine Schmerzen tolerieren. Das Ziel ist, die Bewegungen sauber einzuschleifen – nicht sich zu erschöpfen.',
+    bullets:[
+      'Leichte Hanteln (2–4 kg) – Technik hat Vorrang vor Gewicht',
+      'Knie beobachten: Bei Ziehen oder Schmerz sofort anpassen',
+      'Terminal Knee Extension täglich möglich',
+      'Pausen: 60–90 Sek zwischen Sätzen',
+    ],
+    wks:[1,2,3,4],
+  },
+  {
+    id: 'p2', icon:'💪', label:'Phase 2', title:'Aufbauen', sub:'Woche 5–8 · Kraft & Progression',
+    bg:'linear-gradient(135deg,#3d5a47,#2a3f33)',
+    desc:'Die Basis ist gelegt. Jetzt wird progressiv belastet: Gewichte erhöhen, Pausen kürzen, Bewegungstiefe beim Squat steigern wenn das Knie es erlaubt.',
+    bullets:[
+      'Gewicht erhöhen wenn 3×12 sauber und ohne Mühe möglich',
+      'Pause auf 45–60 Sek reduzieren',
+      'Goblet Squat: Tiefe langsam steigern wenn Knie stabil',
+      'Step-up Höhe von 15 auf ~20 cm erhöhen',
+    ],
+    wks:[5,6,7,8],
+  },
+  {
+    id: 'p3', icon:'🏆', label:'Phase 3', title:'Festigen', sub:'Woche 9–12 · Routine & Stärke',
+    bg:'linear-gradient(135deg,#4a5b8e,#333f6e)',
+    desc:'Die Gewohnheit ist etabliert. Jetzt geht es darum, die erreichte Stärke zu konsolidieren und den nächsten Schritt zu planen.',
+    bullets:[
+      'Nächste Hantelgröße oder stärkeres Band wählen',
+      'Optional: 3. leichte Einheit pro Woche',
+      'Einbeinige Übungen prüfen wenn Knie stabil und beschwerdefrei',
+      'Woche 12: Ergebnis-Check und neues Ziel planen',
+    ],
+    wks:[9,10,11,12],
+  },
+];
+
+const WEEKS = [
+  { w:1,  p:'p1', title:'Erste Schritte',       sub:'Technik lernen, kein Druck',           pa:'3 × 10 (leicht)',   pb:'3 × 8 (leicht)',
+    note:'Alle Übungen zum ersten Mal kennenlernen. Lieber zu leicht als zu schwer. Knie beim Goblet Squat und Deadlift genau beobachten.' },
+  { w:2,  p:'p1', title:'Bewegungen festigen',   sub:'Gleiche Last, mehr Körpergefühl',      pa:'3 × 10',            pb:'3 × 8',
+    note:'Gleiche Gewichte wie Woche 1. Fokus auf saubere Ausführung. Das Körpergefühl entwickelt sich jetzt schnell.' },
+  { w:3,  p:'p1', title:'Rhythmus finden',       sub:'Feste Trainingstage einrichten',       pa:'3 × 12',            pb:'3 × 10',
+    note:'Wiederholungen leicht erhöhen. Wer feste Trainingstage einplant (z.B. Di + Fr), hält sie deutlich besser durch.' },
+  { w:4,  p:'p1', title:'Woche 4 – Check',       sub:'Rückblick & Technik-Review',           pa:'3 × 12',            pb:'3 × 10',
+    note:'Phase-1-Abschluss. Wie fühlt sich das Knie an? Welche Übungen waren schwieriger? Was soll in Phase 2 angepasst werden?' },
+  { w:5,  p:'p2', title:'Gewichte erhöhen',      sub:'+2 Wdh pro Satz, Pause 45 Sek',       pa:'3 × 12 (schwerer)', pb:'3 × 10 (schwerer)',
+    note:'Erste Gewichtserhöhung. Nur eine Stufe nach oben. Wenn 3×12 damit nicht sauber geht – eine Woche warten.' },
+  { w:6,  p:'p2', title:'Knie-Test',             sub:'Goblet Squat tiefer wenn stabil',      pa:'3 × 14',            pb:'3 × 10',
+    note:'Goblet Squat Tiefe vorsichtig steigern wenn das Knie es erlaubt. Terminal Knee Extension weiterhin täglich.' },
+  { w:7,  p:'p2', title:'Kraft spürbar',         sub:'Step-up auf ~20 cm erhöhen',           pa:'3 × 14',            pb:'3 × 12',
+    note:'Spürbare Kraftzunahme sollte sich zeigen – vor allem beim Hochsteigen und Overhead Press.' },
+  { w:8,  p:'p2', title:'Halbzeit – Deload',     sub:'Bewusst weniger – Körper erholen',     pa:'3 × 10 (leichter)', pb:'3 × 8 (leichter)',
+    note:'Deload-Woche: Gewichte ~20% reduzieren. Nicht weglassen – aktive Erholung macht Phase 3 effektiver.' },
+  { w:9,  p:'p3', title:'Nächste Hanteln',       sub:'Gewicht upgraden oder Band stärker',   pa:'3 × 12 (schwerer)', pb:'3 × 10 (schwerer)',
+    note:'Nächste Hantelgröße einführen. Kein Upgrade? Stärkeres Widerstandsband beim Band Pull-Apart und Glute Bridge.' },
+  { w:10, p:'p3', title:'Routine etabliert',     sub:'Training fühlt selbstverständlich an', pa:'3 × 14',            pb:'3 × 12',
+    note:'Die neurologischen Anpassungen sind abgeschlossen – ab jetzt wächst die Kraft messbar sichtbar.' },
+  { w:11, p:'p3', title:'3. Einheit optional',   sub:'Leichte Cardio-Variante möglich',      pa:'3 × 14',            pb:'3 × 12',
+    note:'Wer mag: eine kurze 3. Einheit (15 Min Spaziergang + Mobilität) einführen. Kein Muss.' },
+  { w:12, p:'p3', title:'3 Monate!',             sub:'Ergebnis-Check & nächstes Ziel',       pa:'3 × 12',            pb:'3 × 10',
+    note:'Letzter Deload + Rückblick. Was hat sich verändert? Kraft, Knie, Energie, Körpergefühl? Dann: neues Ziel planen.' },
+];
+
+const TL  = { mob:'Mobilität', kraft:'Kraft', knee:'Knie-Reha' };
+const TC  = { mob:'tmob', kraft:'tkraft', knee:'tknee' };
+const LBG = { mob:'#eef2ff', kraft:'#fef3ea', knee:'#f0fdf4' };
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let S = JSON.parse(localStorage.getItem('fit5') || '{}');
+function save() { localStorage.setItem('fit5', JSON.stringify(S)); }
+
+// ═══════════════════════════════════════
+// RENDER PHASE TAB
+// ═══════════════════════════════════════
+function renderPhase(phId) {
+  const ph = PHASES.find(p => p.id === phId);
+  const weeks = WEEKS.filter(w => w.p === phId);
+  let h = '';
+
+  // Hero
+  h += `
+  <div class="ph-hero" style="background:${ph.bg}" data-icon="${ph.icon}" onclick="togglePhInfo('${phId}')">
+    <div class="ph-label">${ph.label}</div>
+    <div class="ph-title">${ph.title}</div>
+    <div class="ph-sub">${ph.sub}</div>
+  </div>
+  <div class="ph-info" id="phi-${phId}">
+    <div class="ph-info-inner">
+      <div class="ph-desc">${ph.desc}</div>
+      ${ph.bullets.map(b=>`<div class="ph-bullet"><span class="ph-bullet-dot">·</span><span>${b}</span></div>`).join('')}
+    </div>
+  </div>`;
+
+  // Week cards
+  weeks.forEach(w => {
+    const ad = !!S[`w${w.w}_a`], bd = !!S[`w${w.w}_b`];
+    const allDone = ad && bd;
+    const exA = EA.map((ex,i) => exRowHTML(ex, w.w, 'A', i)).join('');
+    const exB = EB.map((ex,i) => exRowHTML(ex, w.w, 'B', i)).join('');
+
+    h += `
+    <div class="wcard">
+      <div class="wtop" onclick="toggleWeek(${w.w})">
+        <div class="wnum${allDone?' done':''}">${allDone?'✓':w.w}</div>
+        <div class="winfo">
+          <div class="wtitle">${w.title}</div>
+          <div class="wsub">${w.sub}</div>
+        </div>
+        <div class="wchev" id="wch${w.w}">▾</div>
+      </div>
+
+      <div class="wdetail" id="wd${w.w}">
+        <div class="wprog" style="margin:2px 14px 10px;">
+          <strong>Hinweis:</strong> ${w.note}
+        </div>
+        <div class="wsessions">
+
+          <!-- EINHEIT A -->
+          <div class="sblock sa${ad?' done-a':''}">
+            <div class="shdr" onclick="toggleExList(event,${w.w},'a')">
+              <div class="sstick"></div>
+              <div class="sinfo">
+                <div class="sname">${ad?'✓ ':''}Einheit A</div>
+                <div class="sdesc">${w.pa} · Oberkörper & Rumpf</div>
+              </div>
+              <button class="schkbtn" onclick="toggleDone(event,${w.w},'a')">${ad?'Rückgängig':'Erledigt ✓'}</button>
+              <span class="schev" id="sch${w.w}a">▾</span>
+            </div>
+            <div class="exlist" id="el${w.w}a">${exA}</div>
+          </div>
+
+          <!-- EINHEIT B -->
+          <div class="sblock sb${bd?' done-b':''}">
+            <div class="shdr" onclick="toggleExList(event,${w.w},'b')">
+              <div class="sstick"></div>
+              <div class="sinfo">
+                <div class="sname">${bd?'✓ ':''}Einheit B</div>
+                <div class="sdesc">${w.pb} · Kraft & Beine</div>
+              </div>
+              <button class="schkbtn" onclick="toggleDone(event,${w.w},'b')">${bd?'Rückgängig':'Erledigt ✓'}</button>
+              <span class="schev" id="sch${w.w}b">▾</span>
+            </div>
+            <div class="exlist" id="el${w.w}b">${exB}</div>
+          </div>
+
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById(`tab-${phId}`).innerHTML = h;
+}
+
+function exRowHTML(ex, week, letter, idx) {
+  return `
+  <div class="exrow" id="er${week}${letter}${idx}" onclick="toggleEx(${week},'${letter}',${idx})">
+    <div class="exicon">${ex.icon}</div>
+    <div class="exmain">
+      <div style="display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;">
+        <span class="exname">${ex.name}</span>
+        <span class="etag ${TC[ex.tag]}">${TL[ex.tag]}</span>
+      </div>
+      <div class="exsets">${ex.sets}</div>
+      <div class="extip">
+        ${ex.tip.replace(/\n/g,'<br>')}
+        ${ex.warn?`<div class="exwarn">⚠ ${ex.warn}</div>`:''}
+      </div>
+    </div>
+    <div class="exchev">▾</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// RENDER PROGRESSION TAB
+// ═══════════════════════════════════════
+function renderProg() {
+  const progRows = [
+    { ph:'Phase 1', col:'#c4845a', wks:'1–4',
+      rows:[
+        ['Sätze Einheit A','3 × 10 → 3 × 12'],
+        ['Sätze Einheit B','3 × 8 → 3 × 10'],
+        ['Pausenzeit','60–90 Sekunden'],
+        ['Hanteln','2–4 kg – Technik vor Last'],
+        ['Goblet Squat','Nur schmerzfreie Tiefe'],
+        ['Step-up Höhe','~15 cm'],
+      ]},
+    { ph:'Phase 2', col:'#3d5a47', wks:'5–8',
+      rows:[
+        ['Sätze Einheit A','3 × 12 → 3 × 14'],
+        ['Sätze Einheit B','3 × 10 → 3 × 12'],
+        ['Pausenzeit','45–60 Sekunden'],
+        ['Hanteln','Nächste Stufe wenn 3×12 sauber'],
+        ['Goblet Squat','Tiefe steigern wenn Knie stabil'],
+        ['Step-up Höhe','~20 cm'],
+      ]},
+    { ph:'Phase 3', col:'#4a5b8e', wks:'9–12',
+      rows:[
+        ['Sätze Einheit A','3 × 12–14'],
+        ['Sätze Einheit B','3 × 10–12'],
+        ['Pausenzeit','30–45 Sekunden'],
+        ['Hanteln','Upgrade – nächste Stufe'],
+        ['Goblet Squat','Volle Tiefe anstreben'],
+        ['Step-up','Einbeinige Varianten prüfen'],
+      ]},
+  ];
+
+  const prinzipien = [
+    'Nur erhöhen wenn die aktuelle Last mit sauberer Technik machbar ist – nie auf Kosten der Form.',
+    'Schmerz = Stopp. Ziehen = beobachten und Last reduzieren. Kein Durchbeißen.',
+    'Deload-Wochen (Woche 8) nicht weglassen – sie machen die nächste Phase effektiver.',
+    'Schlafmangel zählt: An schlechten Nächten lieber die Minimalvariante als gar nichts.',
+    'Fortschritt ist nicht linear. Zwei Schritte vor, einer zurück ist normal.',
+  ];
+
+  let h = `
+  <div class="prog-hero">
+    <div class="prog-tag">Progression</div>
+    <div class="prog-title">Wie du <em>stärker</em> wirst</div>
+    <div class="prog-sub">Drei Phasen, eine Logik: immer etwas mehr als zuvor – aber nie auf Kosten der Technik.</div>
+  </div>`;
+
+  progRows.forEach(pr => {
+    h += `
+    <div class="pcard">
+      <div class="pcard-hdr">
+        <div class="pcard-dot" style="background:${pr.col}"></div>
+        <div class="pcard-title">${pr.ph}</div>
+        <div class="pcard-weeks">Woche ${pr.wks}</div>
+      </div>
+      <table class="ptable">
+        ${pr.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}
+      </table>
+    </div>`;
+  });
+
+  h += `
+  <div class="prin-card">
+    <div class="prin-title">Grundprinzipien</div>
+    ${prinzipien.map((p,i)=>`<div class="prin-item"><div class="prin-num">${i+1}</div><div>${p}</div></div>`).join('')}
+  </div>
+
+  <div style="margin:4px 16px 10px; padding-left:2px;">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;">Minimalwoche – wenn alles zu viel wird</div>
+  </div>
+
+  <div class="when-card">
+    <div class="when-title">Wann nur 1× pro Woche?</div>
+    <div class="when-item"><div class="when-dot">·</div><div>Kind war nachts wach – fragmentierter Schlaf</div></div>
+    <div class="when-item"><div class="when-dot">·</div><div>Stressige Arbeitswoche ohne Energiereserve</div></div>
+    <div class="when-item"><div class="when-dot">·</div><div>Knie meldet sich – Schmerz statt nur Ziehen</div></div>
+    <div class="when-item"><div class="when-dot">·</div><div>Motivation auf dem Tiefpunkt – Hauptsache bewegen</div></div>
+  </div>`;
+
+  h += `<div style="margin:0 16px 8px;padding-left:2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);">Einheit M · ~18 Min · 1× diese Woche</div>`;
+
+  h += EM.map(ex=>`
+    <div class="mcard" style="margin:0 16px 8px;" id="mcard-${ex.id}">
+      <div class="mcard-hdr" onclick="toggleMcard('${ex.id}')">
+        <div class="mcard-icon" style="background:${LBG[ex.tag]||'#f5f5f5'}">${ex.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600;">${ex.name}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${ex.sets}</div>
+        </div>
+        <span class="etag ${TC[ex.tag]}" style="font-size:10px;padding:3px 9px;">${TL[ex.tag]}</span>
+        <span class="mchev" id="mchev-${ex.id}" style="margin-left:8px;">▾</span>
+      </div>
+      <div class="mcard-body" id="mbody-${ex.id}">
+        <div class="mcard-tip">${ex.tip}</div>
+      </div>
+    </div>`).join('');
+
+  h += `<div class="prin-card" style="margin-top:4px;background:#f0fdf4;">
+    <div style="font-size:13px;color:#2d6a4f;line-height:1.6;">
+      <strong>Warum 1× trotzdem wirkt</strong><br>
+      Eine Einheit pro Woche erhält Kraft und Muskelmasse zu ~70%. Besser eine als keine.
+    </div>
+  </div>`;
+
+  document.getElementById('tab-prog').innerHTML = h;
+}
+
+// ═══════════════════════════════════════
+// TOGGLE FUNCTIONS
+// ═══════════════════════════════════════
+
+function togglePhInfo(phId) {
+  document.getElementById(`phi-${phId}`).classList.toggle('open');
+}
+
+function toggleWeek(w) {
+  const det  = document.getElementById(`wd${w}`);
+  const chev = document.getElementById(`wch${w}`);
+  const open = det.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+function toggleExList(e, w, unit) {
+  e.stopPropagation();
+  const el   = document.getElementById(`el${w}${unit}`);
+  const chev = document.getElementById(`sch${w}${unit}`);
+  const open = el.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+function toggleDone(e, w, unit) {
+  e.stopPropagation();
+  const k = `w${w}_${unit}`;
+  S[k] = !S[k];
+  save();
+  // Re-render current phase tab
+  const phId = WEEKS.find(wk => wk.w === w).p;
+  renderPhase(phId);
+  // Re-open week
+  requestAnimationFrame(() => {
+    const det  = document.getElementById(`wd${w}`);
+    const chev = document.getElementById(`wch${w}`);
+    if (det)  { det.classList.add('open');  }
+    if (chev) { chev.classList.add('open'); }
+  });
+}
+
+function toggleEx(week, letter, idx) {
+  document.getElementById(`er${week}${letter}${idx}`).classList.toggle('xopen');
+}
+
+function toggleMcard(id) {
+  document.getElementById(`mbody-${id}`).classList.toggle('open');
+  document.getElementById(`mchev-${id}`).classList.toggle('open');
+}
+
+// ═══════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  btn.classList.add('on');
+  document.querySelector('.scroll-area').scrollTop = 0;
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+renderPhase('p1');
+renderPhase('p2');
+renderPhase('p3');
+renderProg();
+</script>
+
+</body>
+</html>
